@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "postinstall": "prisma7 generate",
+    "build": "prisma7 generate && next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
