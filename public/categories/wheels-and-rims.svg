@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#101418"/>
+  <circle cx="400" cy="300" r="205" stroke="#E5E7EB" stroke-opacity="0.45" stroke-width="10" fill="#161B21"/>
+  <circle cx="400" cy="300" r="182" stroke="#343A40" stroke-width="3"/>
+  <g stroke="#E5E7EB" stroke-opacity="0.78" stroke-width="7" stroke-linecap="round">
+    <line x1="400" y1="300" x2="400" y2="122"/>
+    <line x1="400" y1="300" x2="568" y2="245"/>
+    <line x1="400" y1="300" x2="504" y2="444"/>
+    <line x1="400" y1="300" x2="296" y2="444"/>
+    <line x1="400" y1="300" x2="232" y2="245"/>
+  </g>
+  <g stroke="#343A40" stroke-width="4" stroke-linecap="round">
+    <line x1="400" y1="230" x2="455" y2="140"/>
+    <line x1="400" y1="230" x2="345" y2="140"/>
+    <line x1="466" y1="322" x2="565" y2="305"/>
+    <line x1="334" y1="322" x2="235" y2="305"/>
+    <line x1="400" y1="372" x2="400" y2="475"/>
+  </g>
+  <circle cx="400" cy="300" r="40" fill="#101418" stroke="#B52E32" stroke-width="4"/>
+  <circle cx="400" cy="300" r="12" fill="#B52E32"/>
+</svg>
