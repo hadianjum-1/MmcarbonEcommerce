@@ -6,7 +6,7 @@ import { ShieldCheck, CheckCircle2 } from "lucide-react";
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState({
     storeName: "MM Carbon LLC",
-    contactEmail: "Saadredot@gmail.com",
+    contactEmail: "sales@mmcarbonllc.com",
     currency: "USD",
     freeShippingThreshold: "299",
     wisePaymentUrl: "https://wise.com/pay/me/mmcarbonllc",
@@ -194,7 +194,7 @@ export default function AdminSettingsPage() {
           <div className="flex items-center gap-2 mb-4">
             <ShieldCheck size={18} className="text-[#b52e32]" />
             <h2 className="text-base font-extrabold font-heading text-[#101418]">
-              Administrator Account (Saadredot@gmail.com)
+              Administrator Account
             </h2>
           </div>
 

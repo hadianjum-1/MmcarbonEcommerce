@@ -66,3 +66,8 @@ progress.mm-progress::-moz-progress-bar {
   border-radius: var(--progress-bar-radius);
   transition: inline-size 0.25s;
 }
+@layer components {
+  .footer-link {
+    @apply inline-flex items-center transition-colors duration-200 hover:text-white;
+  }
+}

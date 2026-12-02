@@ -217,11 +217,11 @@ export default function AdminDashboardPage() {
     DATE_PRESETS.find((p) => p.id === dateRange)?.label || "Selected Period";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6 min-w-0">
       {/* Greeting Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#101418]">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold font-heading text-[#101418] leading-tight">
             Welcome back, {adminName}!
           </h1>
           <p className="mt-1 text-xs text-zinc-500">
@@ -230,36 +230,38 @@ export default function AdminDashboardPage() {
         </div>
         <Link
           href="/admin/dashboard/products"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#b52e32] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#962427] transition shadow-xs"
+          className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#b52e32] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#962427] transition shadow-xs shrink-0"
         >
           Manage Catalog <ArrowUpRight size={14} />
         </Link>
       </div>
 
       {/* Past Sales Tracking Filter Bar */}
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 pr-2 text-xs font-extrabold text-[#101418]">
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#101418] shrink-0">
               <Calendar size={14} className="text-[#b52e32]" /> Sales Period:
             </span>
-            {DATE_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => setDateRange(preset.id)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                  dateRange === preset.id
-                    ? "bg-[#101418] text-white shadow-xs"
-                    : "bg-[#f7f8fa] text-zinc-600 hover:bg-zinc-200/70 hover:text-[#101418]"
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap">
+              {DATE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setDateRange(preset.id)}
+                  className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    dateRange === preset.id
+                      ? "bg-[#101418] text-white shadow-xs"
+                      : "bg-[#f7f8fa] text-zinc-600 hover:bg-zinc-200/70 hover:text-[#101418]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
             <label className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-[#f7f8fa] px-3 py-1.5 text-xs font-bold text-zinc-700 cursor-pointer">
               <input
                 type="checkbox"
@@ -274,7 +276,7 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={() => loadMetrics()}
               title="Refresh analytics"
-              className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-[#101418] hover:bg-zinc-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-[#101418] hover:bg-zinc-50 transition"
             >
               <RefreshCw size={13} className={loading ? "animate-spin text-[#b52e32]" : ""} />
               Refresh
@@ -289,7 +291,7 @@ export default function AdminDashboardPage() {
               e.preventDefault();
               loadMetrics("custom", customFrom, customTo, paidOnly);
             }}
-            className="flex flex-wrap items-end gap-3 border-t border-zinc-100 pt-3 text-xs"
+            className="grid grid-cols-1 sm:grid-cols-3 items-end gap-3 border-t border-zinc-100 pt-3 text-xs"
           >
             <div>
               <label htmlFor="sales-from" className="block font-bold text-zinc-600 mb-1">
@@ -301,7 +303,7 @@ export default function AdminDashboardPage() {
                 required
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
-                className="rounded-xl border border-zinc-300 bg-white px-3 py-2 font-semibold text-[#101418] outline-none focus:border-[#101418]"
+                className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 font-semibold text-[#101418] outline-none focus:border-[#101418]"
               />
             </div>
             <div>
@@ -314,12 +316,12 @@ export default function AdminDashboardPage() {
                 required
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
-                className="rounded-xl border border-zinc-300 bg-white px-3 py-2 font-semibold text-[#101418] outline-none focus:border-[#101418]"
+                className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 font-semibold text-[#101418] outline-none focus:border-[#101418]"
               />
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-[#b52e32] px-5 py-2 font-bold text-white hover:bg-[#962427] transition"
+              className="w-full rounded-xl bg-[#b52e32] px-5 py-2.5 font-bold text-white hover:bg-[#962427] transition"
             >
               Apply Date Range
             </button>
@@ -328,52 +330,54 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Top 3 KPI Cards (Dynamic to Selected Sales Period) */}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
         {/* Card 1: Solid Charcoal Primary Highlight */}
-        <div className="rounded-2xl bg-[#101418] p-6 text-white shadow-sm">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-zinc-400">
+        <div className="rounded-2xl bg-[#101418] p-5 sm:p-6 text-white shadow-sm min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-zinc-400 truncate">
                 Gross Sales ({activePresetLabel})
               </p>
-              <p className="mt-4 text-3xl font-extrabold font-heading tracking-tight">
+              <p className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-extrabold font-heading tracking-tight break-words">
                 ${metrics.grossOrderValue.toFixed(2)}
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#101418]">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#101418]">
               <DollarSign size={20} />
             </div>
           </div>
-          <p className="mt-4 text-xs text-zinc-400">
-            Avg. Order:{" "}
-            <span className="font-bold text-emerald-400">
-              ${metrics.avgOrderValue.toFixed(2)}
+          <p className="mt-4 text-xs text-zinc-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>
+              Avg. Order:{" "}
+              <span className="font-bold text-emerald-400">
+                ${metrics.avgOrderValue.toFixed(2)}
+              </span>
             </span>
             {metrics.revenueChangePct !== null && (
               <span
-                className={`ml-2 font-bold ${
+                className={`font-bold ${
                   metrics.revenueChangePct >= 0 ? "text-emerald-400" : "text-red-400"
                 }`}
               >
                 ({metrics.revenueChangePct >= 0 ? "+" : ""}
-                {metrics.revenueChangePct}% vs prev period)
+                {metrics.revenueChangePct}% vs prev)
               </span>
             )}
           </p>
         </div>
 
         {/* Card 2: Crisp Primary White */}
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-zinc-500">
+        <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-xs min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-zinc-500 truncate">
                 Orders ({activePresetLabel})
               </p>
-              <p className="mt-4 text-3xl font-extrabold font-heading text-[#101418]">
+              <p className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-extrabold font-heading text-[#101418]">
                 {metrics.totalOrders}
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-[#f7f8fa] text-[#101418]">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-[#f7f8fa] text-[#101418]">
               <ShoppingBag size={19} />
             </div>
           </div>
@@ -384,17 +388,17 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Card 3: Crisp Primary White */}
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-zinc-500">
+        <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-xs min-w-0 sm:col-span-2 xl:col-span-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-zinc-500 truncate">
                 Verified Paid Revenue
               </p>
-              <p className="mt-4 text-3xl font-extrabold font-heading text-[#101418]">
+              <p className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-extrabold font-heading text-[#101418] break-words">
                 ${metrics.totalRevenue.toFixed(2)}
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-[#f7f8fa] text-[#b52e32]">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-[#f7f8fa] text-[#b52e32]">
               <TrendingUp size={19} />
             </div>
           </div>
@@ -406,19 +410,19 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Middle Row: Sales Overtime Chart + Top Selling Products */}
-      <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[1.35fr_1fr]">
         {/* Sales Overtime SVG Chart */}
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
+        <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-6 shadow-xs min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-4">
+            <div className="min-w-0">
               <h2 className="text-sm font-extrabold font-heading text-[#101418]">
                 Sales Overtime ({activePresetLabel})
               </h2>
               <p className="text-[11px] text-zinc-400">
-                Hover any data point to inspect revenue & order volume
+                Hover or tap any data point to inspect revenue &amp; order volume
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-semibold">
+            <div className="flex items-center gap-3 sm:gap-4 text-xs font-semibold shrink-0">
               <span className="flex items-center gap-1.5 text-zinc-700">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#b52e32]" /> Revenue
               </span>
@@ -428,10 +432,10 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="relative">
+          <div className="relative overflow-x-auto">
             <svg
               viewBox="0 0 520 185"
-              className="w-full h-48 overflow-visible"
+              className="w-full min-w-[300px] h-44 sm:h-48 overflow-visible"
               role="img"
               aria-label="Sales revenue and order trend chart"
             >
@@ -482,12 +486,13 @@ export default function AdminDashboardPage() {
                   key={`${pt.label}-${idx}`}
                   onMouseEnter={() => setHoveredPoint(idx)}
                   onMouseLeave={() => setHoveredPoint(null)}
+                  onClick={() => setHoveredPoint(hoveredPoint === idx ? null : idx)}
                   className="cursor-pointer"
                 >
                   <circle
                     cx={pt.x}
                     cy={pt.yRev}
-                    r={hoveredPoint === idx ? 5.5 : 4}
+                    r={hoveredPoint === idx ? 6 : 4.5}
                     fill="#ffffff"
                     stroke="#b52e32"
                     strokeWidth="2.5"
@@ -505,7 +510,7 @@ export default function AdminDashboardPage() {
             </svg>
 
             {hoveredPoint !== null && chartPoints[hoveredPoint] && (
-              <div className="mt-2 inline-flex items-center gap-4 rounded-xl bg-[#101418] px-3.5 py-2 text-[11px] text-white">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-[#101418] px-3.5 py-2 text-[11px] text-white w-fit max-w-full">
                 <span className="font-bold text-[#b52e32]">
                   {chartPoints[hoveredPoint].label}
                 </span>
@@ -517,10 +522,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Top Selling Products */}
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-6 shadow-xs flex flex-col justify-between min-w-0">
           <div>
-            <div className="flex items-center justify-between mb-5">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5">
+              <div className="min-w-0">
                 <h2 className="text-sm font-extrabold font-heading text-[#101418]">
                   Top Selling Products
                 </h2>
@@ -528,78 +533,86 @@ export default function AdminDashboardPage() {
               </div>
               <Link
                 href="/admin/dashboard/products"
-                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-[11px] font-bold text-[#101418] hover:bg-zinc-50 transition"
+                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-[11px] font-bold text-[#101418] hover:bg-zinc-50 transition shrink-0"
               >
                 See All Products
               </Link>
             </div>
 
-            <div className="space-y-3.5">
-              {topProducts.map((prod) => (
-                <div
-                  key={prod.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-[#f8f9fa] p-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#101418] text-white">
-                      {prod.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={prod.imageUrl}
-                          alt={prod.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <Package size={16} className="text-[#b52e32]" />
-                      )}
+            {topProducts.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-zinc-200 py-8 text-center text-xs text-zinc-400">
+                No product sales data yet for this period.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {topProducts.map((prod) => (
+                  <div
+                    key={prod.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-[#f8f9fa] p-3 min-w-0"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#101418] text-white">
+                        {prod.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={prod.imageUrl}
+                            alt={prod.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Package size={16} className="text-[#b52e32]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-[#101418]">{prod.name}</p>
+                        <p className="text-[11px] text-zinc-500 truncate">
+                          {prod.unitsSold} sold · ${(prod.revenue ?? 0).toFixed(2)} rev
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-[#101418]">{prod.name}</p>
-                      <p className="text-[11px] text-zinc-500">
-                        {prod.unitsSold} sold · ${(prod.revenue ?? 0).toFixed(2)} rev
+                    <div className="text-right shrink-0">
+                      <span
+                        className={`inline-block text-[10px] font-bold whitespace-nowrap ${
+                          prod.stockQuantity > 3 ? "text-emerald-600" : "text-[#b52e32]"
+                        }`}
+                      >
+                        • {prod.stockQuantity > 0 ? "Available" : "Out of Stock"}
+                      </span>
+                      <p className="text-[10px] text-zinc-400 whitespace-nowrap">
+                        {prod.stockQuantity} in stock
                       </p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span
-                      className={`inline-block text-[10px] font-bold ${
-                        prod.stockQuantity > 3 ? "text-emerald-600" : "text-[#b52e32]"
-                      }`}
-                    >
-                      • {prod.stockQuantity > 0 ? "Available" : "Out of Stock"}
-                    </span>
-                    <p className="text-[10px] text-zinc-400">{prod.stockQuantity} in stock</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Bottom Row: Period Orders Table */}
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div>
+      {/* Bottom Row: Period Orders (Mobile Cards + Desktop Table) */}
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-6 shadow-xs min-w-0">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+          <div className="min-w-0">
             <h2
               id="latest-orders-caption"
               className="text-base font-extrabold font-heading text-[#101418]"
             >
-              Sales & Orders ({activePresetLabel})
+              Sales &amp; Orders ({activePresetLabel})
             </h2>
             <p className="text-xs text-zinc-500">
-              Click any order # to open its full inspection view, or export filtered sales as CSV.
+              Select any order to open its full inspection view, or export filtered sales as CSV.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-[#f7f8fa] px-3 py-1.5 text-xs">
-              <Filter size={13} className="text-zinc-500" />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-[#f7f8fa] px-3 py-2 sm:py-1.5 text-xs">
+              <Filter size={13} className="text-zinc-500 shrink-0" />
               <select
                 aria-label="Filter orders by status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-transparent font-bold text-[#101418] outline-none"
+                className="w-full sm:w-auto bg-transparent font-bold text-[#101418] outline-none"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING_PAYMENT">Pending Payment</option>
@@ -613,7 +626,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-bold text-[#101418] hover:bg-zinc-50 transition"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 sm:py-1.5 text-xs font-bold text-[#101418] hover:bg-zinc-50 transition"
             >
               <Download size={13} /> Export Period CSV
             </button>
@@ -625,101 +638,183 @@ export default function AdminDashboardPage() {
             No sales recorded in {activePresetLabel.toLowerCase()} matching the current filter.
           </div>
         ) : (
-          <div
-            tabIndex={0}
-            role="region"
-            aria-labelledby="latest-orders-caption"
-            className="overflow-x-auto"
-          >
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-zinc-200 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                  <th className="pb-3 pr-4">Order ID</th>
-                  <th className="pb-3 pr-4">Product</th>
-                  <th className="pb-3 pr-4">Customer</th>
-                  <th className="pb-3 pr-4">Order Date</th>
-                  <th className="pb-3 pr-4">Price</th>
-                  <th className="pb-3 pr-4">Payment</th>
-                  <th className="pb-3 pr-4">Status</th>
-                  <th className="pb-3 text-right">Quick Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100">
-                {filteredOrders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-[#f8f9fa] transition">
-                    <th
-                      scope="row"
-                      className="py-3.5 pr-4 font-mono font-bold text-[#101418] whitespace-nowrap"
-                    >
+          <>
+            {/* Mobile Card Layout (< md) */}
+            <div className="space-y-3 md:hidden">
+              {filteredOrders.map((ord) => (
+                <div
+                  key={ord.id}
+                  className="rounded-xl border border-zinc-200/80 bg-[#f8f9fa] p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
                       <Link
                         href={`/admin/dashboard/orders/${ord.id}`}
-                        className="hover:text-[#b52e32] hover:underline"
+                        className="font-mono text-xs font-extrabold text-[#101418] hover:text-[#b52e32]"
                       >
                         #{ord.orderNumber}
                       </Link>
-                    </th>
-                    <td className="py-3.5 pr-4 font-semibold text-zinc-800 whitespace-nowrap">
+                      <p className="text-[11px] text-zinc-400">
+                        {new Date(ord.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <p className="text-sm font-extrabold text-[#101418] shrink-0">
+                      ${Number(ord.grandTotal).toFixed(2)}
+                    </p>
+                  </div>
+
+                  <div className="text-xs">
+                    <p className="font-semibold text-zinc-800 line-clamp-2">
                       {ord.items?.[0]?.productName || "Steering Wheel"}
                       {(ord.items?.length || 0) > 1 && ` +${(ord.items?.length || 1) - 1}`}
-                    </td>
-                    <td className="py-3.5 pr-4">
-                      <span className="font-semibold text-[#101418] block">
-                        {ord.customerName}
-                      </span>
-                      <span className="text-[11px] text-zinc-400">{ord.customerEmail}</span>
-                    </td>
-                    <td className="py-3.5 pr-4 text-zinc-500 whitespace-nowrap">
-                      {new Date(ord.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-3.5 pr-4 font-extrabold text-[#101418]">
-                      ${Number(ord.grandTotal).toFixed(2)}
-                    </td>
-                    <td className="py-3.5 pr-4">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          ord.paymentStatus === "COMPLETED"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-600 font-medium">
+                      {ord.customerName}
+                    </p>
+                    <p className="text-[11px] text-zinc-400 break-all">{ord.customerEmail}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        ord.paymentStatus === "COMPLETED"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {ord.paymentStatus}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        ord.status === "DELIVERED"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : ord.status === "CANCELLED"
+                          ? "bg-red-100 text-[#b52e32]"
+                          : "bg-[#101418] text-white"
+                      }`}
+                    >
+                      {ord.status.replace(/_/g, " ")}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    {ord.paymentStatus !== "COMPLETED" && (
+                      <button
+                        type="button"
+                        onClick={() => handleQuickStatus(ord.id, "PAID", "COMPLETED")}
+                        className="flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-[11px] font-bold text-white hover:bg-emerald-700 transition"
                       >
-                        {ord.paymentStatus}
-                      </span>
-                    </td>
-                    <td className="py-3.5 pr-4">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          ord.status === "DELIVERED"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : ord.status === "CANCELLED"
-                            ? "bg-red-100 text-[#b52e32]"
-                            : "bg-[#101418] text-white"
-                        }`}
-                      >
-                        {ord.status.replace(/_/g, " ")}
-                      </span>
-                    </td>
-                    <td className="py-3.5 text-right whitespace-nowrap space-x-1.5">
-                      {ord.paymentStatus !== "COMPLETED" && (
-                        <button
-                          type="button"
-                          onClick={() => handleQuickStatus(ord.id, "PAID", "COMPLETED")}
-                          className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 transition"
-                        >
-                          Mark Paid
-                        </button>
-                      )}
-                      <Link
-                        href={`/admin/dashboard/orders/${ord.id}`}
-                        className="inline-block rounded-lg border border-zinc-200 px-3 py-1.5 text-[11px] font-bold text-[#101418] hover:border-[#101418] transition"
-                      >
-                        View Order →
-                      </Link>
-                    </td>
+                        Mark Paid
+                      </button>
+                    )}
+                    <Link
+                      href={`/admin/dashboard/orders/${ord.id}`}
+                      className="flex-1 text-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[11px] font-bold text-[#101418] hover:border-[#101418] transition"
+                    >
+                      View Order →
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop / Tablet Table Layout (md+) */}
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="latest-orders-caption"
+              className="hidden md:block overflow-x-auto"
+            >
+              <table className="w-full min-w-[760px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-zinc-200 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    <th className="pb-3 pr-4">Order ID</th>
+                    <th className="pb-3 pr-4">Product</th>
+                    <th className="pb-3 pr-4">Customer</th>
+                    <th className="pb-3 pr-4">Order Date</th>
+                    <th className="pb-3 pr-4">Price</th>
+                    <th className="pb-3 pr-4">Payment</th>
+                    <th className="pb-3 pr-4">Status</th>
+                    <th className="pb-3 text-right">Quick Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {filteredOrders.map((ord) => (
+                    <tr key={ord.id} className="hover:bg-[#f8f9fa] transition">
+                      <th
+                        scope="row"
+                        className="py-3.5 pr-4 font-mono font-bold text-[#101418] whitespace-nowrap"
+                      >
+                        <Link
+                          href={`/admin/dashboard/orders/${ord.id}`}
+                          className="hover:text-[#b52e32] hover:underline"
+                        >
+                          #{ord.orderNumber}
+                        </Link>
+                      </th>
+                      <td className="py-3.5 pr-4 font-semibold text-zinc-800 max-w-[220px] truncate">
+                        {ord.items?.[0]?.productName || "Steering Wheel"}
+                        {(ord.items?.length || 0) > 1 && ` +${(ord.items?.length || 1) - 1}`}
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <span className="font-semibold text-[#101418] block">
+                          {ord.customerName}
+                        </span>
+                        <span className="text-[11px] text-zinc-400">{ord.customerEmail}</span>
+                      </td>
+                      <td className="py-3.5 pr-4 text-zinc-500 whitespace-nowrap">
+                        {new Date(ord.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="py-3.5 pr-4 font-extrabold text-[#101418] whitespace-nowrap">
+                        ${Number(ord.grandTotal).toFixed(2)}
+                      </td>
+                      <td className="py-3.5 pr-4 whitespace-nowrap">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            ord.paymentStatus === "COMPLETED"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-amber-50 text-amber-700"
+                          }`}
+                        >
+                          {ord.paymentStatus}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pr-4 whitespace-nowrap">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            ord.status === "DELIVERED"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : ord.status === "CANCELLED"
+                              ? "bg-red-100 text-[#b52e32]"
+                              : "bg-[#101418] text-white"
+                          }`}
+                        >
+                          {ord.status.replace(/_/g, " ")}
+                        </span>
+                      </td>
+                      <td className="py-3.5 text-right whitespace-nowrap space-x-1.5">
+                        {ord.paymentStatus !== "COMPLETED" && (
+                          <button
+                            type="button"
+                            onClick={() => handleQuickStatus(ord.id, "PAID", "COMPLETED")}
+                            className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 transition"
+                          >
+                            Mark Paid
+                          </button>
+                        )}
+                        <Link
+                          href={`/admin/dashboard/orders/${ord.id}`}
+                          className="inline-block rounded-lg border border-zinc-200 px-3 py-1.5 text-[11px] font-bold text-[#101418] hover:border-[#101418] transition"
+                        >
+                          View Order →
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

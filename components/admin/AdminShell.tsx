@@ -40,9 +40,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState("");
-  const [adminUser, setAdminUser] = useState<{ name: string; email: string }>({
+  const [adminUser, setAdminUser] = useState<{ name: string; role?: string }>({
     name: "Saad",
-    email: "Saadredot@gmail.com",
+    role: "Administrator",
   });
   const [pendingBadges, setPendingBadges] = useState({ orders: 0, inquiries: 0, reviews: 0 });
 
@@ -53,7 +53,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       .then((r) => r.json())
       .then((d) => {
         if (d.success) {
-          if (d.admin) setAdminUser(d.admin);
+          if (d.admin?.name) {
+            setAdminUser({
+              name: d.admin.name,
+              role: "Administrator",
+            });
+          }
           setPendingBadges({
             orders: d.metrics?.pendingOrders || 0,
             inquiries: d.metrics?.unreadInquiries || 0,
@@ -187,9 +192,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#f7f8fa] text-[#101418]">
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#f7f8fa] text-[#101418]">
       {/* Desktop White Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-zinc-200/80 bg-white sticky top-0 h-screen">
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-zinc-200/80 bg-white sticky top-0 h-screen overflow-y-auto">
         {renderNavContent()}
       </aside>
 
@@ -197,15 +202,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/50"
+            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-64 bg-white h-full shadow-2xl">
+          <aside className="relative z-10 w-64 max-w-[85vw] bg-white h-full overflow-y-auto shadow-2xl">
             <button
               type="button"
               aria-label="Close navigation"
               onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-4 p-1 text-zinc-500 hover:text-[#101418]"
+              className="absolute right-3 top-4 p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-[#101418]"
             >
               <X size={20} />
             </button>
@@ -217,30 +222,30 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top White Toolbar */}
-        <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 flex-1 max-w-md">
+        <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 backdrop-blur px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 max-w-md">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden rounded-lg border border-zinc-200 p-2 text-zinc-700"
+              className="lg:hidden shrink-0 rounded-lg border border-zinc-200 p-2 text-zinc-700 hover:bg-zinc-50"
             >
               <Menu size={18} />
             </button>
 
-            <search className="flex-1">
+            <search className="flex-1 min-w-0">
               <form onSubmit={handleQuickSearch} className="relative">
                 <Search
                   size={15}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
                 />
                 <input
                   type="search"
                   aria-label="Search orders or customers"
-                  placeholder="Search orders, SKU, customer..."
+                  placeholder="Search orders, SKU..."
                   value={quickQuery}
                   onChange={(e) => setQuickQuery(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-[#f7f8fa] pl-9 pr-12 py-2 text-xs text-[#101418] outline-none focus:bg-white focus:border-[#101418] transition"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#f7f8fa] pl-9 pr-3 sm:pr-12 py-2 text-xs text-[#101418] outline-none focus:bg-white focus:border-[#101418] transition"
                 />
                 <span className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400">
                   ⌘K
@@ -249,7 +254,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </search>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
             <Link
               href="/admin/dashboard/orders"
               aria-label="Pending notifications"
@@ -261,19 +266,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               )}
             </Link>
 
-            <div className="flex items-center gap-2.5 pl-2 border-l border-zinc-200">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#101418] text-xs font-extrabold text-white">
+            <div className="flex items-center gap-2.5 pl-2.5 border-l border-zinc-200">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#101418] text-xs font-extrabold text-white">
                 {(adminUser.name || "S").charAt(0).toUpperCase()}
               </div>
               <div className="hidden sm:block leading-tight">
                 <p className="text-xs font-bold text-[#101418]">{adminUser.name || "Saad"}</p>
-                <p className="text-[11px] text-zinc-500">{adminUser.email}</p>
+                <p className="text-[11px] text-zinc-500">{adminUser.role || "Administrator"}</p>
               </div>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8">{children}</main>
+        <main className="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

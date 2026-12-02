@@ -237,7 +237,7 @@ export async function GET(request: Request) {
       success: true,
       admin: {
         name: admin.name || "Saad",
-        email: admin.email,
+        role: admin.role,
       },
       period: {
         range,

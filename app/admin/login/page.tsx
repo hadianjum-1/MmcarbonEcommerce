@@ -7,18 +7,15 @@ import {
   ShieldCheck,
   ArrowRight,
   Lock,
-  Mail,
   Eye,
   EyeOff,
   KeyRound,
+  Mail,
 } from "lucide-react";
-
-const ADMIN_EMAIL_DEFAULT = "Saadredot@gmail.com";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [authTab, setAuthTab] = useState<"password" | "otp">("password");
-  const [email, setEmail] = useState(ADMIN_EMAIL_DEFAULT);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -40,7 +37,7 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "password", email, password }),
+        body: JSON.stringify({ mode: "password", password }),
       });
       const data = await res.json();
 
@@ -56,8 +53,7 @@ export default function AdminLoginPage() {
     }
   };
 
-  const handleRequestOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRequestOtp = async () => {
     setLoading(true);
     setError("");
     setInfoMsg("");
@@ -66,14 +62,17 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "request_otp", email }),
+        body: JSON.stringify({ mode: "request_otp" }),
       });
       const data = await res.json();
       if (!data.success) {
         throw new Error(data.error || "Could not send security code");
       }
       setOtpRequested(true);
-      setInfoMsg(data.message || "Security code sent to your Gmail inbox.");
+      setInfoMsg(
+        data.message ||
+          "A 6-digit security code has been sent to the registered administrator email."
+      );
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to request code");
     } finally {
@@ -90,7 +89,7 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "verify_otp", email, code: otpCode.trim() }),
+        body: JSON.stringify({ mode: "verify_otp", code: otpCode.trim() }),
       });
       const data = await res.json();
       if (!data.success) {
@@ -105,50 +104,52 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa] flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl grid overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-xl lg:grid-cols-2">
+    <div className="min-h-screen bg-[#f7f8fa] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-4xl grid overflow-hidden rounded-2xl sm:rounded-3xl border border-zinc-200 bg-white shadow-xl lg:grid-cols-2">
         {/* Left Charcoal Brand Panel */}
-        <div className="bg-[#101418] p-8 sm:p-10 text-white flex flex-col justify-between">
+        <div className="bg-[#101418] p-6 sm:p-10 text-white flex flex-col justify-between">
           <div>
             <Link href="/" className="inline-flex items-center gap-2">
-              <span className="text-3xl font-black italic tracking-tighter text-[#b52e32]">
+              <span className="text-2xl sm:text-3xl font-black italic tracking-tighter text-[#b52e32]">
                 MM
               </span>
-              <span className="text-lg font-extrabold tracking-tight">MM CARBON LLC</span>
+              <span className="text-base sm:text-lg font-extrabold tracking-tight">
+                MM CARBON LLC
+              </span>
             </Link>
 
-            <div className="mt-10">
+            <div className="mt-6 sm:mt-10">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-[#b52e32]">
                 <ShieldCheck size={13} /> Zero-Trust Admin Gateway
               </span>
-              <h1 className="mt-4 text-3xl font-extrabold font-heading leading-tight">
-                Executive Command & Fulfillment Suite
+              <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold font-heading leading-tight">
+                Executive Command &amp; Fulfillment Suite
               </h1>
               <p className="mt-3 text-xs text-zinc-400 leading-relaxed">
-                Manage steering wheel inventory, verify Wise & Stripe payments, dispatch real-time browser + email order updates, and respond to customer inquiries.
+                Manage catalog inventory, categories, orders, vehicle fitment, and customer inquiries from one secure dashboard.
               </p>
             </div>
           </div>
 
-          <div className="mt-10 space-y-2.5 border-t border-zinc-800 pt-6 text-[11px] text-zinc-400">
+          <div className="mt-8 sm:mt-10 space-y-2.5 border-t border-zinc-800 pt-5 sm:pt-6 text-[11px] text-zinc-400">
             <p className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#b52e32]" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#b52e32]" />
               Database Session + Signed HS256 JWT Verification
             </p>
             <p className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#b52e32]" />
-              Sliding-Window IP Rate Limiting & Brute-Force Lockout
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#b52e32]" />
+              Sliding-Window IP Rate Limiting &amp; Brute-Force Lockout
             </p>
             <p className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#b52e32]" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#b52e32]" />
               Locked exclusively to authorized administrator
             </p>
           </div>
         </div>
 
         {/* Right Primary White Sign-In Form */}
-        <div className="p-8 sm:p-10">
-          <div className="flex items-center justify-between">
+        <div className="p-6 sm:p-10 flex flex-col justify-center">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#b52e32]">
                 Administrator Access
@@ -159,7 +160,7 @@ export default function AdminLoginPage() {
             </div>
             <Link
               href="/"
-              className="text-xs font-semibold text-zinc-500 hover:text-[#101418] transition"
+              className="text-xs font-semibold text-zinc-500 hover:text-[#101418] transition shrink-0"
             >
               ← Storefront
             </Link>
@@ -174,7 +175,7 @@ export default function AdminLoginPage() {
                 setError("");
                 setInfoMsg("");
               }}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 px-2 transition ${
                 authTab === "password"
                   ? "bg-[#101418] text-white shadow-xs"
                   : "text-zinc-600 hover:text-[#101418]"
@@ -189,13 +190,13 @@ export default function AdminLoginPage() {
                 setError("");
                 setInfoMsg("");
               }}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 px-2 transition ${
                 authTab === "otp"
                   ? "bg-[#101418] text-white shadow-xs"
                   : "text-zinc-600 hover:text-[#101418]"
               }`}
             >
-              <KeyRound size={13} /> Email Security Code
+              <KeyRound size={13} /> Security Code
             </button>
           </div>
 
@@ -220,32 +221,10 @@ export default function AdminLoginPage() {
           {authTab === "password" ? (
             <form onSubmit={handlePasswordLogin} method="POST" className="mt-6 space-y-4">
               <div>
-                <label htmlFor="admin-email" className="block text-xs font-bold text-zinc-700 mb-1">
-                  Authorized Admin Email
-                </label>
-                <div className="relative">
-                  <Mail
-                    size={15}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
-                  />
-                  <input
-                    id="admin-email"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="username"
-                    autoCorrect="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-3.5 py-3 text-base sm:text-sm text-[#101418] outline-none focus:border-[#101418]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="admin-password" className="block text-xs font-bold text-zinc-700 mb-1">
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs font-bold text-zinc-700 mb-1.5"
+                >
                   Admin Password
                 </label>
                 <div className="relative">
@@ -255,6 +234,7 @@ export default function AdminLoginPage() {
                     type={showPassword ? "text" : "password"}
                     required
                     autoComplete="current-password"
+                    placeholder="Enter administrator password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 pr-11 py-3 text-base sm:text-sm text-[#101418] outline-none focus:border-[#101418]"
@@ -281,43 +261,32 @@ export default function AdminLoginPage() {
               </button>
             </form>
           ) : !otpRequested ? (
-            <form onSubmit={handleRequestOtp} method="POST" className="mt-6 space-y-4">
-              <div>
-                <label htmlFor="otp-email" className="block text-xs font-bold text-zinc-700 mb-1">
-                  Authorized Admin Email
-                </label>
-                <input
-                  id="otp-email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-base sm:text-sm text-[#101418] outline-none focus:border-[#101418]"
-                />
-                <p className="mt-1.5 text-[11px] text-zinc-500">
-                  We will send a 6-digit one-time verification code via Nodemailer to{" "}
-                  <strong>Saadredot@gmail.com</strong>.
-                </p>
+            <div className="mt-6 space-y-4">
+              <div className="rounded-xl border border-zinc-200 bg-[#f7f8fa] p-4 text-xs text-zinc-600 leading-relaxed">
+                <div className="flex items-center gap-2 font-bold text-[#101418] mb-1">
+                  <Mail size={14} className="text-[#b52e32]" />
+                  One-Time Security Code
+                </div>
+                Click the button below to dispatch a 6-digit login verification code to the registered administrator inbox.
               </div>
 
               <button
-                type="submit"
+                type="button"
+                onClick={handleRequestOtp}
                 disabled={loading}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#101418] py-3.5 text-sm font-bold text-white transition hover:bg-[#b52e32] disabled:opacity-50"
               >
-                {loading ? "Sending Code..." : "Send 6-Digit Code to Gmail"}{" "}
+                {loading ? "Sending Security Code..." : "Send Code to Email"}{" "}
                 <ArrowRight size={16} />
               </button>
-            </form>
+            </div>
           ) : (
             <form onSubmit={handleVerifyOtp} method="POST" className="mt-6 space-y-4">
               <div>
-                <label htmlFor="otp-code" className="block text-xs font-bold text-zinc-700 mb-1">
+                <label
+                  htmlFor="otp-code"
+                  className="block text-xs font-bold text-zinc-700 mb-1.5"
+                >
                   6-Digit Verification Code
                 </label>
                 <input
@@ -347,13 +316,11 @@ export default function AdminLoginPage() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setOtpRequested(false);
-                  setOtpCode("");
-                }}
-                className="w-full text-center text-xs font-semibold text-zinc-500 hover:text-[#101418]"
+                disabled={loading}
+                onClick={handleRequestOtp}
+                className="w-full text-center text-xs font-semibold text-zinc-500 hover:text-[#101418] disabled:opacity-50"
               >
-                Resend or choose another sign-in option
+                Resend security code
               </button>
             </form>
           )}

@@ -20,16 +20,16 @@ import { z } from "zod";
 const loginSchema = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("password"),
-    email: z.string().email(),
+    email: z.string().email().optional(),
     password: z.string().min(6),
   }),
   z.object({
     mode: z.literal("request_otp"),
-    email: z.string().email(),
+    email: z.string().email().optional(),
   }),
   z.object({
     mode: z.literal("verify_otp"),
-    email: z.string().email(),
+    email: z.string().email().optional(),
     code: z.string().regex(/^\d{6}$/, "Enter the 6-digit verification code"),
   }),
 ]);
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
-    const emailNormalized = data.email.toLowerCase().trim();
+    const emailNormalized = (data.email || getAllowedAdminEmail()).toLowerCase().trim();
 
     // Rate limit per IP for admin authentication endpoints
     const rateKey =
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Strict email allowlist: only Saadredot@gmail.com may access Admin Portal
+    // Strict email allowlist: only configured administrator may access Admin Portal
     if (!isAllowedAdminEmail(emailNormalized)) {
       await logAuditEvent({
         actorEmail: emailNormalized,
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `Access restricted. Only the authorized administrator (${getAllowedAdminEmail()}) may sign in.`,
+          error: "Access restricted to the authorized administrator.",
         },
         { status: 403 }
       );
@@ -152,7 +152,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         success: true,
         otpSent: true,
-        message: `A 6-digit security code has been sent to ${user.email}.`,
+        message: "A 6-digit security code has been sent to the registered administrator email.",
       });
     }
 
@@ -209,7 +209,6 @@ export async function POST(request: Request) {
         user: {
           id: user.id,
           name: user.name,
-          email: user.email,
           role: user.role,
         },
       });
@@ -278,7 +277,6 @@ export async function POST(request: Request) {
       user: {
         id: user.id,
         name: user.name,
-        email: user.email,
         role: user.role,
       },
     });
@@ -342,6 +340,10 @@ export async function GET() {
   }
   return NextResponse.json({
     authenticated: true,
-    user: session.user,
+    user: {
+      id: session.user.id,
+      name: session.user.name,
+      role: session.user.role,
+    },
   });
 }
