@@ -3,7 +3,7 @@ import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-const PRISMA_SCHEMA_REVISION = "2026-12-01-pg-warm-pool-v11";
+const PRISMA_SCHEMA_REVISION = "2026-12-02-pg-warm-pool-tx25s-v12";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -104,6 +104,10 @@ function getPrismaClient(): PrismaClient {
 
   const client = new PrismaClient({
     adapter,
+    transactionOptions: {
+      maxWait: 10_000,
+      timeout: 25_000,
+    },
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 

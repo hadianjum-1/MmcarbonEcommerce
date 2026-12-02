@@ -291,107 +291,136 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, error: "Product not found" }, { status: 404 });
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
-      if (Array.isArray(images)) {
-        await tx.productImage.deleteMany({ where: { productId: id } });
-        const normalizedImgs = normalizeImages(images, name || existing.name);
-        if (normalizedImgs.length > 0) {
-          await tx.productImage.createMany({
-            data: normalizedImgs.map((img) => ({ ...img, productId: id })),
-          });
+    const normalizedImgs = Array.isArray(images)
+      ? normalizeImages(images, name || existing.name)
+      : null;
+
+    const updated = await prisma.$transaction(
+      async (tx) => {
+        // 1. Delete replaced child records in parallel to minimize round-trips
+        const deleteOps: Array<Promise<unknown>> = [];
+        if (Array.isArray(images)) {
+          deleteOps.push(tx.productImage.deleteMany({ where: { productId: id } }));
         }
-      }
-
-      if (Array.isArray(categoryIds)) {
-        await tx.productCategory.deleteMany({ where: { productId: id } });
-        if (categoryIds.length > 0) {
-          await tx.productCategory.createMany({
-            data: categoryIds.map((categoryId: string) => ({
-              productId: id,
-              categoryId,
-            })),
-          });
+        if (Array.isArray(categoryIds)) {
+          deleteOps.push(tx.productCategory.deleteMany({ where: { productId: id } }));
         }
-      }
-
-      if (Array.isArray(customizationOptions)) {
-        await tx.customizationOption.deleteMany({ where: { productId: id } });
-        for (let i = 0; i < customizationOptions.length; i++) {
-          const opt = customizationOptions[i];
-          if (!opt.name || !Array.isArray(opt.choices) || opt.choices.length === 0) continue;
-          await tx.customizationOption.create({
-            data: {
-              productId: id,
-              name: opt.name,
-              isRequired: opt.isRequired ?? true,
-              displayOrder: i,
-              choices: {
-                create: opt.choices.map(
-                  (
-                    ch: { name: string; additionalPrice?: number; colorHex?: string | null },
-                    chIdx: number
-                  ) => ({
-                    name: ch.name,
-                    additionalPrice: Number(ch.additionalPrice || 0),
-                    colorHex: ch.colorHex || null,
-                    displayOrder: chIdx,
-                  })
-                ),
-              },
-            },
-          });
+        if (Array.isArray(customizationOptions)) {
+          deleteOps.push(tx.customizationOption.deleteMany({ where: { productId: id } }));
         }
-      }
+        if (deleteOps.length > 0) {
+          await Promise.all(deleteOps);
+        }
 
-      const prod = await tx.product.update({
-        where: { id },
-        data: {
-          ...(name !== undefined ? { name: String(name).trim() } : {}),
-          ...(slug !== undefined ? { slug: String(slug).trim().toLowerCase() } : {}),
-          ...(sku !== undefined ? { sku: String(sku).trim().toUpperCase() } : {}),
-          ...(basePrice !== undefined ? { basePrice: Number(basePrice) } : {}),
-          ...(salePrice !== undefined
-            ? { salePrice: salePrice === null || salePrice === "" ? null : Number(salePrice) }
-            : {}),
-          ...(costPrice !== undefined
-            ? { costPrice: costPrice === null || costPrice === "" ? null : Number(costPrice) }
-            : {}),
-          ...(stockQuantity !== undefined ? { stockQuantity: Number(stockQuantity) } : {}),
-          ...(status !== undefined ? { status } : {}),
-          ...(shortDescription !== undefined ? { shortDescription } : {}),
-          ...(description !== undefined ? { description } : {}),
-          ...(isFeatured !== undefined ? { isFeatured: Boolean(isFeatured) } : {}),
-          ...(isBestSeller !== undefined ? { isBestSeller: Boolean(isBestSeller) } : {}),
-          ...(isCustomizable !== undefined ? { isCustomizable: Boolean(isCustomizable) } : {}),
-          ...(specifications !== undefined ? { specifications: specifications as object } : {}),
-        },
-        include: {
-          images: { orderBy: { displayOrder: "asc" } },
-          categories: { include: { category: true } },
-          customizationOptions: { include: { choices: true } },
-        },
-      });
+        // 2. Recreate images, categories, and customization options in parallel
+        const createOps: Array<Promise<unknown>> = [];
+        if (normalizedImgs && normalizedImgs.length > 0) {
+          createOps.push(
+            tx.productImage.createMany({
+              data: normalizedImgs.map((img) => ({ ...img, productId: id })),
+            })
+          );
+        }
+        if (Array.isArray(categoryIds) && categoryIds.length > 0) {
+          createOps.push(
+            tx.productCategory.createMany({
+              data: categoryIds.map((categoryId: string) => ({
+                productId: id,
+                categoryId,
+              })),
+            })
+          );
+        }
+        if (Array.isArray(customizationOptions)) {
+          for (let i = 0; i < customizationOptions.length; i++) {
+            const opt = customizationOptions[i];
+            if (!opt.name || !Array.isArray(opt.choices) || opt.choices.length === 0) continue;
+            createOps.push(
+              tx.customizationOption.create({
+                data: {
+                  productId: id,
+                  name: opt.name,
+                  isRequired: opt.isRequired ?? true,
+                  displayOrder: i,
+                  choices: {
+                    create: opt.choices.map(
+                      (
+                        ch: { name: string; additionalPrice?: number; colorHex?: string | null },
+                        chIdx: number
+                      ) => ({
+                        name: ch.name,
+                        additionalPrice: Number(ch.additionalPrice || 0),
+                        colorHex: ch.colorHex || null,
+                        displayOrder: chIdx,
+                      })
+                    ),
+                  },
+                },
+              })
+            );
+          }
+        }
+        if (createOps.length > 0) {
+          await Promise.all(createOps);
+        }
 
-      if (shippingRate !== undefined) {
+        // 3. Update core product fields (including shippingRate) & log inventory change
         const nextShip =
-          shippingRate === null || shippingRate === "" ? 0 : Math.max(0, Number(shippingRate));
-        await setProductShippingRate(id, nextShip, tx);
-      }
+          shippingRate !== undefined
+            ? shippingRate === null || shippingRate === ""
+              ? 0
+              : Math.max(0, Number(shippingRate))
+            : undefined;
 
-      if (stockQuantity !== undefined && Number(stockQuantity) !== existing.stockQuantity) {
-        await tx.inventoryLog.create({
-          data: {
-            productId: id,
-            change: Number(stockQuantity) - existing.stockQuantity,
-            balance: Number(stockQuantity),
-            reason: "Admin inventory adjustment",
-            performedBy: user.email,
-          },
-        });
-      }
+        const [prod] = await Promise.all([
+          tx.product.update({
+            where: { id },
+            data: {
+              ...(name !== undefined ? { name: String(name).trim() } : {}),
+              ...(slug !== undefined ? { slug: String(slug).trim().toLowerCase() } : {}),
+              ...(sku !== undefined ? { sku: String(sku).trim().toUpperCase() } : {}),
+              ...(basePrice !== undefined ? { basePrice: Number(basePrice) } : {}),
+              ...(salePrice !== undefined
+                ? { salePrice: salePrice === null || salePrice === "" ? null : Number(salePrice) }
+                : {}),
+              ...(costPrice !== undefined
+                ? { costPrice: costPrice === null || costPrice === "" ? null : Number(costPrice) }
+                : {}),
+              ...(nextShip !== undefined ? { shippingRate: nextShip } : {}),
+              ...(stockQuantity !== undefined ? { stockQuantity: Number(stockQuantity) } : {}),
+              ...(status !== undefined ? { status } : {}),
+              ...(shortDescription !== undefined ? { shortDescription } : {}),
+              ...(description !== undefined ? { description } : {}),
+              ...(isFeatured !== undefined ? { isFeatured: Boolean(isFeatured) } : {}),
+              ...(isBestSeller !== undefined ? { isBestSeller: Boolean(isBestSeller) } : {}),
+              ...(isCustomizable !== undefined ? { isCustomizable: Boolean(isCustomizable) } : {}),
+              ...(specifications !== undefined ? { specifications: specifications as object } : {}),
+            },
+            include: {
+              images: { orderBy: { displayOrder: "asc" } },
+              categories: { include: { category: true } },
+              customizationOptions: { include: { choices: true } },
+            },
+          }),
+          ...(stockQuantity !== undefined && Number(stockQuantity) !== existing.stockQuantity
+            ? [
+                tx.inventoryLog.create({
+                  data: {
+                    productId: id,
+                    change: Number(stockQuantity) - existing.stockQuantity,
+                    balance: Number(stockQuantity),
+                    reason: "Admin inventory adjustment",
+                    performedBy: user.email,
+                  },
+                }),
+              ]
+            : []),
+        ]);
 
-      return prod;
-    });
+        return prod;
+      },
+      { maxWait: 10_000, timeout: 30_000 }
+    );
 
     await logAuditEvent({
       userId: user.id,
