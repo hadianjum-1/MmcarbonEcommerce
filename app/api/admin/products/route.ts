@@ -4,6 +4,7 @@ import { requireAuth } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { getShippingRatesMap, setProductShippingRate } from "@/lib/shipping-rate";
 import { z } from "zod";
+import { invalidateCache } from "@/lib/cache";
 
 const imageInputSchema = z.object({
   url: z.string().min(1),
@@ -116,6 +117,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  invalidateCache("categories:");
   try {
     const user = await requireAuth(["OWNER", "ADMIN", "MANAGER"]);
     const body = await request.json();
@@ -240,6 +242,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  invalidateCache("categories:");
   try {
     const user = await requireAuth(["OWNER", "ADMIN", "MANAGER"]);
     const body = await request.json();
@@ -451,6 +454,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  invalidateCache("categories:");
   try {
     const user = await requireAuth(["OWNER", "ADMIN"]);
     const { searchParams } = new URL(request.url);

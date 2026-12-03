@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, ArrowRight, Package, Mail, RefreshCw } from "lucide-react";
+import { useCart } from "@/lib/cart-context";
 import {
   BrowserStoredOrder,
   getStoredOrders,
@@ -12,8 +13,12 @@ import {
 
 function SuccessContent() {
   const searchParams = useSearchParams();
+  const { clearCart } = useCart();
   const orderNumber = searchParams.get("orderNumber") || "";
+  const sessionId = searchParams.get("session_id") || "";
   const [order, setOrder] = useState<BrowserStoredOrder | null>(null);
+  const [verifyingStripe, setVerifyingStripe] = useState(Boolean(sessionId));
+  const verifiedRef = useRef(false);
 
   useEffect(() => {
     const stored = getStoredOrders();
@@ -23,6 +28,31 @@ function SuccessContent() {
 
     if (match) {
       setOrder(match);
+    }
+
+    if (sessionId && !verifiedRef.current) {
+      verifiedRef.current = true;
+      fetch("/api/checkout/verify-stripe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.success && data.order) {
+            if (data.paid) {
+              clearCart();
+            }
+            const merged = {
+              ...(match || {}),
+              ...data.order,
+            } as BrowserStoredOrder;
+            saveStoredOrder(merged);
+            setOrder(merged);
+          }
+        })
+        .catch(() => {})
+        .finally(() => setVerifyingStripe(false));
     }
 
     if (!match?.trackingToken) return;
@@ -47,7 +77,7 @@ function SuccessContent() {
     }, 8000);
 
     return () => clearInterval(interval);
-  }, [orderNumber]);
+  }, [orderNumber, sessionId, clearCart]);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
@@ -56,10 +86,12 @@ function SuccessContent() {
           <CheckCircle2 size={36} />
         </div>
         <h1 className="mt-5 text-3xl font-extrabold text-[#101418] font-heading">
-          Order Confirmed!
+          {verifyingStripe ? "Confirming Stripe Payment..." : "Order Confirmed!"}
         </h1>
         <p className="mt-2 text-sm text-zinc-600">
-          Your order details have been saved in your browser for live tracking and sent to your email inbox.
+          {verifyingStripe
+            ? "Please wait a moment while we verify your Stripe payment and finalize your order."
+            : "Your order details have been saved in your browser for live tracking and sent to your email inbox."}
         </p>
 
         {(orderNumber || order) && (

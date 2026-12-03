@@ -1,23 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { saveStoredOrder } from "@/lib/order-storage";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ShieldCheck,
   ArrowRight,
   ShoppingBag,
-  FlaskConical,
   CreditCard,
-  Clock,
-  Sparkles,
+  Landmark,
+  Lock,
+  AlertCircle,
 } from "lucide-react";
 
-export default function CheckoutPage() {
-  const { items, subtotal, shippingTotal, clearCart } = useCart();
-  const router = useRouter();
+function CheckoutContent() {
+  const { items, subtotal, shippingTotal } = useCart();
+  const searchParams = useSearchParams();
+  const wasCancelled = searchParams.get("cancelled") === "true";
 
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -27,23 +28,10 @@ export default function CheckoutPage() {
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [postalCode, setPostalCode] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"MOCK_PAID" | "MOCK_PENDING">("MOCK_PAID");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const grandTotal = subtotal + shippingTotal;
-
-  const fillSampleShipping = () => {
-    setCustomerName("Alex Morgan");
-    if (!customerEmail) setCustomerEmail("SaadRedot@gmail.com");
-    setCustomerPhone("310-555-0194");
-    setStreet1("742 Motorsport Way");
-    setStreet2("Suite 200");
-    setCity("Los Angeles");
-    setState("CA");
-    setPostalCode("90015");
-    setError("");
-  };
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +63,7 @@ export default function CheckoutPage() {
             customizations: i.customizations,
             customizationNames: i.customizationNames,
           })),
-          paymentMethod,
+          paymentMethod: "STRIPE",
         }),
       });
 
@@ -88,11 +76,14 @@ export default function CheckoutPage() {
         saveStoredOrder(data.orderSnapshot);
       }
 
-      clearCart();
-      router.push(`/checkout/success?orderNumber=${encodeURIComponent(data.orderNumber)}`);
+      if (data.redirectUrl) {
+        window.location.href = data.redirectUrl;
+        return;
+      }
+
+      throw new Error("Unable to start Stripe Checkout session.");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "An error occurred during checkout.");
-    } finally {
       setLoading(false);
     }
   };
@@ -105,9 +96,9 @@ export default function CheckoutPage() {
           Your Checkout Cart is Empty
         </h1>
         <p className="mt-2 text-sm text-zinc-500">
-          Add a steering wheel to your cart or view orders you already placed in this browser.
+          Add performance parts to your cart or view orders you already placed in this browser.
         </p>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/shop"
             className="inline-flex items-center gap-2 rounded-full bg-[#b52e32] px-6 py-3 text-sm font-bold text-white hover:bg-[#962427] transition"
@@ -127,27 +118,29 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#b52e32]">
-            Sandbox Checkout · Order Flow Testing
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold text-[#101418] font-heading">
-            Complete Your Order
-          </h1>
-          <p className="mt-1 text-xs text-zinc-500">
-            Test mode active — orders save in your browser localStorage, appear in the Admin Panel, and send real confirmation emails.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={fillSampleShipping}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-[#f8f9fa] px-4 py-2 text-xs font-bold text-[#101418] hover:border-[#101418] transition"
-        >
-          <Sparkles size={13} className="text-[#b52e32]" /> Auto-Fill Sample Buyer Info
-        </button>
+      <div className="mb-8">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#b52e32]">
+          Encrypted Checkout
+        </p>
+        <h1 className="mt-1 text-3xl font-extrabold text-[#101418] font-heading">
+          Complete Your Order
+        </h1>
+        <p className="mt-1 text-xs text-zinc-500">
+          Enter your delivery details and complete payment securely with Stripe.
+        </p>
       </div>
+
+      {wasCancelled && !error && (
+        <div
+          role="status"
+          className="mb-6 flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs font-semibold text-amber-800"
+        >
+          <AlertCircle size={16} className="shrink-0" />
+          <span>
+            Your Stripe payment was cancelled. Your cart items are still saved — you can review your details and try again whenever you&apos;re ready.
+          </span>
+        </div>
+      )}
 
       {error && (
         <div
@@ -186,7 +179,8 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <label htmlFor="co-email" className="block text-xs font-bold text-zinc-700 mb-1">
-                  Email Address (for Receipt & Updates) <span aria-hidden="true" className="text-[#b52e32]">*</span>
+                  Email Address (for Receipt &amp; Updates){" "}
+                  <span aria-hidden="true" className="text-[#b52e32]">*</span>
                 </label>
                 <input
                   id="co-email"
@@ -207,7 +201,8 @@ export default function CheckoutPage() {
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="co-phone" className="block text-xs font-bold text-zinc-700 mb-1">
-                  Phone Number (Required for Courier Delivery) <span aria-hidden="true" className="text-[#b52e32]">*</span>
+                  Phone Number (Required for Courier Delivery){" "}
+                  <span aria-hidden="true" className="text-[#b52e32]">*</span>
                 </label>
                 <input
                   id="co-phone"
@@ -315,107 +310,72 @@ export default function CheckoutPage() {
             </div>
           </fieldset>
 
-          {/* 3. Mock Payment Template (For Order Testing) */}
+          {/* 3. Payment Method */}
           <fieldset className="rounded-2xl border border-[#e5e7eb] bg-white p-6">
             <legend className="px-2 text-base font-bold font-heading text-[#101418] inline-flex items-center gap-2">
-              <FlaskConical size={17} className="text-[#b52e32]" />
-              3. Mock Payment Template (Testing Mode)
+              <Lock size={16} className="text-[#b52e32]" />
+              3. Payment Method
             </legend>
 
-            <p className="mt-2 text-xs text-zinc-500">
-              Live gateways are paused while testing order workflows. Choose how you want this test order simulated:
-            </p>
-
             <div className="mt-4 space-y-3">
-              {/* Mock Option 1: Instant Paid */}
-              <div
-                className={`rounded-xl border p-4 transition ${
-                  paymentMethod === "MOCK_PAID"
-                    ? "border-[#101418] bg-[#f8f9fa]"
-                    : "border-zinc-200 hover:border-zinc-300"
-                }`}
-              >
+              {/* Stripe Checkout (Active) */}
+              <div className="rounded-xl border border-[#101418] bg-[#f8f9fa] p-4">
                 <div className="flex items-start gap-3">
                   <input
-                    id="pay-mock-paid"
+                    id="pay-stripe"
                     type="radio"
                     name="paymentMethod"
-                    value="MOCK_PAID"
-                    checked={paymentMethod === "MOCK_PAID"}
-                    onChange={() => setPaymentMethod("MOCK_PAID")}
+                    value="STRIPE"
+                    checked
+                    readOnly
                     className="mt-1 accent-[#b52e32]"
                   />
-                  <label htmlFor="pay-mock-paid" className="flex-1 cursor-pointer">
+                  <label htmlFor="pay-stripe" className="flex-1 cursor-pointer">
                     <span className="flex flex-wrap items-center gap-2">
-                      <CreditCard size={15} className="text-[#b52e32]" />
+                      <CreditCard size={16} className="text-[#b52e32]" />
                       <span className="font-bold text-sm text-[#101418]">
-                        Simulate Instant Approved Payment
+                        Stripe Secure Checkout
                       </span>
-                      <span className="rounded bg-emerald-600 px-2 py-0.5 text-[9px] font-bold text-white">
-                        MARKED PAID
+                      <span className="rounded bg-[#101418] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                        Cards · Apple Pay · Google Pay
                       </span>
                     </span>
                     <span className="block text-xs text-zinc-500 mt-1">
-                      Simulates an approved test card (`4242 •••• •••• 4242`) and immediately sets order status to PAID.
+                      You will be redirected to Stripe&apos;s encrypted payment page to complete your purchase safely.
                     </span>
                   </label>
                 </div>
-
-                {paymentMethod === "MOCK_PAID" && (
-                  <div className="mt-3 ml-7 grid gap-3 sm:grid-cols-3 rounded-xl bg-[#101418] p-3.5 text-xs text-white font-mono">
-                    <div>
-                      <span className="block text-[9px] uppercase text-zinc-400 font-sans">
-                        Mock Card Number
-                      </span>
-                      <span>4242 •••• •••• 4242</span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] uppercase text-zinc-400 font-sans">
-                        Expiry
-                      </span>
-                      <span>12 / 28</span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] uppercase text-zinc-400 font-sans">
-                        CVC / Auth
-                      </span>
-                      <span className="text-emerald-400">424 · AUTO-PASS</span>
-                    </div>
-                  </div>
-                )}
               </div>
 
-              {/* Mock Option 2: Pending Payment */}
+              {/* Wise Bank Transfer (Coming Soon) */}
               <div
-                className={`flex items-start gap-3 rounded-xl border p-4 transition ${
-                  paymentMethod === "MOCK_PENDING"
-                    ? "border-[#101418] bg-[#f8f9fa]"
-                    : "border-zinc-200 hover:border-zinc-300"
-                }`}
+                aria-disabled="true"
+                className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 p-4 opacity-75"
               >
-                <input
-                  id="pay-mock-pending"
-                  type="radio"
-                  name="paymentMethod"
-                  value="MOCK_PENDING"
-                  checked={paymentMethod === "MOCK_PENDING"}
-                  onChange={() => setPaymentMethod("MOCK_PENDING")}
-                  className="mt-1 accent-[#b52e32]"
-                />
-                <label htmlFor="pay-mock-pending" className="flex-1 cursor-pointer">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <Clock size={15} className="text-amber-600" />
-                    <span className="font-bold text-sm text-[#101418]">
-                      Simulate Pending Order (Test Admin Approval)
+                <div className="flex items-start gap-3">
+                  <input
+                    id="pay-wise"
+                    type="radio"
+                    name="paymentMethod"
+                    value="WISE"
+                    disabled
+                    className="mt-1 cursor-not-allowed"
+                  />
+                  <div className="flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Landmark size={16} className="text-zinc-400" />
+                      <span className="font-bold text-sm text-zinc-600">
+                        Wise Bank Transfer
+                      </span>
+                      <span className="rounded-full bg-amber-100 border border-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                        Coming Soon
+                      </span>
                     </span>
-                    <span className="rounded bg-amber-500 px-2 py-0.5 text-[9px] font-bold text-white">
-                      PENDING PAYMENT
+                    <span className="block text-xs text-zinc-400 mt-1">
+                      Direct Wise USD &amp; international bank transfer is coming soon. Please use Stripe Checkout for now.
                     </span>
-                  </span>
-                  <span className="block text-xs text-zinc-500 mt-1">
-                    Places the order in PENDING_PAYMENT state so you can test clicking &ldquo;Verify Paid&rdquo; in Admin → Orders and watch live browser/email updates.
-                  </span>
-                </label>
+                  </div>
+                </div>
               </div>
             </div>
           </fieldset>
@@ -471,16 +431,30 @@ export default function CheckoutPage() {
             disabled={loading}
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#b52e32] py-3.5 text-sm font-bold text-white transition hover:bg-[#962427] disabled:opacity-50"
           >
-            {loading ? "Placing Test Order..." : `Place Test Order — $${grandTotal.toFixed(2)}`}{" "}
+            {loading
+              ? "Redirecting to Stripe..."
+              : `Pay with Stripe — $${grandTotal.toFixed(2)}`}{" "}
             <ArrowRight size={16} />
           </button>
 
           <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-zinc-500">
             <ShieldCheck size={14} className="text-[#b52e32]" />
-            <span>Saved to localStorage & emailed via Nodemailer</span>
+            <span>256-bit SSL Encrypted Checkout powered by Stripe</span>
           </div>
         </div>
       </form>
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-24 text-center text-sm text-zinc-500">Loading checkout...</div>
+      }
+    >
+      <CheckoutContent />
+    </Suspense>
   );
 }

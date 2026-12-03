@@ -5,6 +5,7 @@ import { logAuditEvent } from "@/lib/audit";
 import { isValidSlug, sanitizeSlug } from "@/lib/slug";
 import { ProductStatus } from "@prisma/client";
 import { z } from "zod";
+import { invalidateCache } from "@/lib/cache";
 
 const categoryCreateSchema = z.object({
   name: z.string().trim().min(2, "Category name must be at least 2 characters.").max(80),
@@ -114,6 +115,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  invalidateCache("categories:");
   try {
     const user = await requireAuth(["OWNER", "ADMIN", "MANAGER"]);
     const body = await request.json();
@@ -208,6 +210,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  invalidateCache("categories:");
   try {
     const user = await requireAuth(["OWNER", "ADMIN", "MANAGER"]);
     const body = await request.json();
@@ -391,6 +394,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  invalidateCache("categories:");
   try {
     const user = await requireAuth(["OWNER", "ADMIN"]);
     const { searchParams } = new URL(request.url);

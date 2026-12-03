@@ -2,14 +2,47 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getShippingRatesMap } from "@/lib/shipping-rate";
 import { ProductStatus } from "@prisma/client";
+import { cached } from "@/lib/cache";
 
 export async function GET(request: Request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const homepage = searchParams.get("homepage") === "true";
-    const navigation = searchParams.get("navigation") === "true";
-    const sections = searchParams.get("sections") === "true";
+  const { searchParams } = new URL(request.url);
+  const homepage = searchParams.get("homepage") === "true";
+  const navigation = searchParams.get("navigation") === "true";
+  const sections = searchParams.get("sections") === "true";
+  const cacheKey = `categories:${sections ? "sections" : ""}:${homepage ? "home" : ""}:${navigation ? "nav" : ""}`;
 
+  try {
+    const payload = await cached(cacheKey, () =>
+      loadCategories({ homepage, navigation, sections })
+    );
+    return NextResponse.json(payload, {
+      headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" },
+    });
+  } catch (error) {
+    console.error(
+      "GET /api/categories error:",
+      error instanceof Error ? error.message : error
+    );
+    // Degrade gracefully so navigation/header still render while the DB is unreachable.
+    return NextResponse.json(
+      sections
+        ? { success: true, degraded: true, sections: [] }
+        : { success: true, degraded: true, categories: [] },
+      { status: 200, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+}
+
+async function loadCategories({
+  homepage,
+  navigation,
+  sections,
+}: {
+  homepage: boolean;
+  navigation: boolean;
+  sections: boolean;
+}) {
+  {
     if (sections) {
       const sectionCategories = await prisma.category.findMany({
         where: {
@@ -81,7 +114,7 @@ export async function GET(request: Request) {
         });
       }
 
-      return NextResponse.json({ success: true, sections: populatedSections });
+      return { success: true, sections: populatedSections };
     }
 
     const where: {
@@ -135,12 +168,6 @@ export async function GET(request: Request) {
       productCount: cat.products.length,
     }));
 
-    return NextResponse.json({ success: true, categories: formatted });
-  } catch (error) {
-    console.error("GET /api/categories error:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to fetch categories" },
-      { status: 500 }
-    );
+    return { success: true, categories: formatted };
   }
 }

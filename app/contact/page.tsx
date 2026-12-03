@@ -107,7 +107,7 @@ export default function ContactPage() {
               <p className="mt-3 text-xs uppercase tracking-wider text-zinc-400 font-bold">
                 Direct Email
               </p>
-              <p className="mt-1 text-sm font-bold text-white break-all">SaadRedot@gmail.com</p>
+              <p className="mt-1 text-sm font-bold text-white break-all"></p>
             </div>
             <div className="rounded-2xl border border-zinc-800 bg-[#181d23] p-5">
               <Clock size={20} className="text-[#b52e32]" />
